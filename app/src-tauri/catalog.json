@@ -1,0 +1,258 @@
+{
+  "llama": {
+    "version": "b12977",
+    "builds": [
+      {
+        "id": "win-arm64-vulkan-b12977",
+        "os": "windows",
+        "arch": "aarch64",
+        "backend": "vulkan",
+        "requires": "vulkan",
+        "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12977/llama-b12977-bin-win-vulkan-arm64.zip",
+        "sha256": "11536dfbebeeecb78a628d7d25cc21cc620f685e90d1493b8cbf334078f79563",
+        "size": 26096892
+      },
+      {
+        "id": "win-arm64-cpu-b12977",
+        "os": "windows",
+        "arch": "aarch64",
+        "backend": "cpu",
+        "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12977/llama-b12977-bin-win-cpu-arm64.zip",
+        "sha256": "623c2062368a14660c16d837c6b9c71e36981f21ed0bb80e226ac631552f0782",
+        "size": 13533655
+      },
+      {
+        "id": "win-x64-vulkan-b12977",
+        "os": "windows",
+        "arch": "x86_64",
+        "backend": "vulkan",
+        "requires": "vulkan",
+        "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12977/llama-b12977-bin-win-vulkan-x64.zip",
+        "sha256": "7eb25d19b6279242eadcd6bca45a1ffb2660b7de7fe074014ae6e2dc739c511f",
+        "size": 38599391
+      },
+      {
+        "id": "win-x64-cpu-b12977",
+        "os": "windows",
+        "arch": "x86_64",
+        "backend": "cpu",
+        "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12977/llama-b12977-bin-win-cpu-x64.zip",
+        "sha256": "1c61e1b217253870cd32b1f8b066c8d9873776b30a3f26720f33468361dd78f8",
+        "size": 25598865
+      }
+    ]
+  },
+  "models": [
+    {
+      "file": "Qwen3-0.6B-Q4_0.gguf",
+      "label": "Qwen3 0.6B",
+      "url": "https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_0.gguf",
+      "sha256": "33bcc57074ec7b6eada5a90651ee546ec0c2b271002c22baf9f1b2dd1e8f75cb",
+      "size": 382156480,
+      "rel_speed": 1.6,
+      "sampling": {
+        "temp": 0.7,
+        "top-k": 20,
+        "top-p": 0.8,
+        "min-p": 0.0,
+        "presence-penalty": 1.5
+      }
+    },
+    {
+      "file": "gemma-4-E2B_q4_0-it.gguf",
+      "label": "Gemma 4 E2B",
+      "url": "https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf/resolve/main/gemma-4-E2B_q4_0-it.gguf",
+      "sha256": "fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634",
+      "size": 3349516256,
+      "rel_speed": 1.0,
+      "draft": {
+        "file": "gemma-4-E2B-it-assistant.Q8_0.gguf",
+        "url": "https://huggingface.co/AtomicChat/gemma-4-E2B-it-assistant-GGUF/resolve/main/gemma-4-E2B-it-assistant.Q8_0.gguf",
+        "sha256": "bbb29c822cad3df242fd0f75fc0928a29e90bdd52aa1625b2d6bff476b739095",
+        "size": 97817696
+      },
+      "sampling": {
+        "temp": 1.0,
+        "top-k": 64,
+        "top-p": 0.95,
+        "min-p": 0.0
+      }
+    },
+    {
+      "file": "gemma-4-E4B_q4_0-it.gguf",
+      "label": "Gemma 4 E4B",
+      "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf/resolve/main/gemma-4-E4B_q4_0-it.gguf",
+      "sha256": "676c35070db6dbe52f93e9c864ee0fba4eddea94b9c875d9cb10daff453fbaee",
+      "size": 5154941280,
+      "rel_speed": 0.72,
+      "draft": {
+        "file": "gemma-4-E4B-it-assistant.Q8_0.gguf",
+        "url": "https://huggingface.co/AtomicChat/gemma-4-E4B-it-assistant-GGUF/resolve/main/gemma-4-E4B-it-assistant.Q8_0.gguf",
+        "sha256": "80291890b359435865beccdbbf1d7932933966f51e4f0fb3abf28f18303eac35",
+        "size": 98653280
+      },
+      "sampling": {
+        "temp": 1.0,
+        "top-k": 64,
+        "top-p": 0.95,
+        "min-p": 0.0
+      }
+    },
+    {
+      "file": "gemma-4-12b-it-qat-q4_0.gguf",
+      "label": "Gemma 4 12B",
+      "url": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/main/gemma-4-12b-it-qat-q4_0.gguf",
+      "sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b",
+      "size": 6975879296,
+      "rel_speed": 0.3,
+      "draft": {
+        "file": "gemma-4-12B-it-qat-assistant-MTP-Q8_0.gguf",
+        "url": "https://huggingface.co/Janvitos/gemma-4-12B-it-qat-assistant-MTP-Q8_0-GGUF/resolve/main/gemma-4-12B-it-qat-assistant-MTP-Q8_0.gguf",
+        "sha256": "13331068b6af643c3dc75e619373b674c1f75a1958e7c82e2020d96a17c63809",
+        "size": 465127040
+      },
+      "sampling": {
+        "temp": 1.0,
+        "top-k": 64,
+        "top-p": 0.95,
+        "min-p": 0.0
+      }
+    },
+    {
+      "file": "gemma-4-26B_q4_0-it.gguf",
+      "label": "Gemma 4 26B-A4B",
+      "url": "https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf/resolve/main/gemma-4-26B_q4_0-it.gguf",
+      "sha256": "3eca3b8f6d7baf218a7dd6bba5fb59a56ee25fe2d567b6f5f589b4f697eca51d",
+      "size": 14439363584,
+      "rel_speed": 0.35,
+      "draft": {
+        "file": "gemma-4-26b-A4B-it-assistant-Q8_0.gguf",
+        "url": "https://huggingface.co/RachidAR/gemma-4-26B-A4B-it-qat-assistant-q4_0-gguf/resolve/main/gemma-4-26b-A4B-it-assistant-Q8_0.gguf",
+        "sha256": "4a4ef0919185c7abb06afe593eb1e78f080b8e6f935ebe99cfe4d049b1b717f0",
+        "size": 461784448
+      },
+      "sampling": {
+        "temp": 1.0,
+        "top-k": 64,
+        "top-p": 0.95,
+        "min-p": 0.0
+      }
+    },
+    {
+      "file": "Inkling-2-Mini-Caveling-GSQ-RCO-IQ3_S-attnQ8_0.gguf",
+      "label": "Caveling 2 Mini (26B MoE, 3.4B active)",
+      "url": "https://huggingface.co/jimbothigpen/Inkling-2-Mini-Caveling-GSQ-RCO-GGUF/resolve/main/Inkling-2-Mini-Caveling-GSQ-RCO-IQ3_S-attnQ8_0.gguf",
+      "sha256": "032860c1ff4c5856a0f1125ceea2ab3032ab7897073e1ed74459a2b2c2cadd0a",
+      "size": 11635624064,
+      "rel_speed": 0.36,
+      "preset": {
+        "t": 8,
+        "flash-attn": "on",
+        "cache-type-k": "q8_0",
+        "cache-type-v": "q8_0",
+        "chat-template-kwargs": {
+          "reasoning_effort": "low"
+        }
+      },
+      "sampling": {
+        "temp": 0.6,
+        "top-k": 0,
+        "top-p": 1.0,
+        "min-p": 0.0
+      }
+    },
+    {
+      "file": "Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf",
+      "label": "Qwen4 35B-A3B (MoE, 3B active)",
+      "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf",
+      "sha256": "63ad2e3c3a7c34cc35d68f94e57a9de3b809831f869510fc2a31663874f21f74",
+      "size": 18288935008,
+      "rel_speed": 0.39,
+      "effort_off": "off",
+      "preset": {
+        "t": 8,
+        "flash-attn": "on",
+        "parallel": 1,
+        "override-tensor": "per_layer_token_embd=CPU",
+        "load-mode": "mmap",
+        "lazy-mode": "on",
+        "dry-multiplier": 0.0,
+        "presence-penalty": 1.5
+      },
+      "sampling": {
+        "temp": 1.0,
+        "top-k": 20,
+        "top-p": 0.95,
+        "min-p": 0.01
+      },
+      "parts": [
+        {
+          "file": "Qwen4-35B-A3B-UD-IQ3_S-00002-of-00002.gguf",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00002-of-00002.gguf",
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+          "size": 11520258240
+        }
+      ]
+    }
+  ],
+  "modes": [
+    {
+      "id": "fast",
+      "label": "Fast",
+      "description": "Fastest answers",
+      "reasoning_budget": 256,
+      "ctx": 16384,
+      "auto_download": true,
+      "candidates": [
+        {
+          "file": "gemma-4-E2B_q4_0-it.gguf",
+          "min_ram_gb": 6
+        },
+        {
+          "file": "Qwen3-0.6B-Q4_0.gguf",
+          "min_ram_gb": 0
+        }
+      ]
+    },
+    {
+      "id": "medium",
+      "label": "Medium",
+      "description": "Better answers, still quick",
+      "reasoning_budget": 1024,
+      "ctx": 16384,
+      "auto_download": true,
+      "candidates": [
+        {
+          "file": "gemma-4-E4B_q4_0-it.gguf",
+          "min_ram_gb": 10
+        }
+      ]
+    },
+    {
+      "id": "smart",
+      "label": "Smart",
+      "description": "Best answers, slower",
+      "reasoning_budget": 4096,
+      "ctx": 16384,
+      "auto_download": false,
+      "candidates": [
+        {
+          "file": "Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf",
+          "min_ram_gb": 24
+        },
+        {
+          "file": "Inkling-2-Mini-Caveling-GSQ-RCO-IQ3_S-attnQ8_0.gguf",
+          "min_ram_gb": 24
+        },
+        {
+          "file": "gemma-4-26B_q4_0-it.gguf",
+          "min_ram_gb": 24
+        },
+        {
+          "file": "gemma-4-12b-it-qat-q4_0.gguf",
+          "min_ram_gb": 16
+        }
+      ]
+    }
+  ]
+}

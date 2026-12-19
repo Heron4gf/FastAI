@@ -1,0 +1,36 @@
+name: Bug report
+description: Something doesn't work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: laptop
+    attributes:
+      label: Laptop, CPU and RAM
+      placeholder: Lenovo Yoga Slim 7x, Snapdragon X Elite, 32 GB
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: FastAI version and Windows version
+      placeholder: FastAI 1.0.0, Windows 11 24H2
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options: [Fast, Medium, Smart, Not related to a model]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: The end of the log from Settings → Storage & logs.
+      render: text

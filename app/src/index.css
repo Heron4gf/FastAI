@@ -1,0 +1,119 @@
+@import "tailwindcss";
+@import "highlight.js/styles/github-dark-dimmed.css";
+
+/* Design tokens: neutral, quiet, one accent. Dark by default, light follows the OS. */
+@theme {
+  --color-bg: #0b0b0c;
+  --color-panel: #111113;
+  --color-raised: #18181b;
+  --color-hover: #1f1f23;
+  --color-line: #27272a;
+  --color-fg: #ececee;
+  --color-muted: #8b8b93;
+  --color-faint: #5c5c64;
+  --color-accent: #7c9cff;
+  --color-accent-fg: #0b0b0c;
+  --color-ok: #4ade80;
+  --color-warn: #fbbf24;
+  --color-err: #f87171;
+  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --color-bg: #ffffff;
+    --color-panel: #f7f7f8;
+    --color-raised: #f0f0f2;
+    --color-hover: #e9e9ec;
+    --color-line: #e2e2e6;
+    --color-fg: #18181b;
+    --color-muted: #6b6b73;
+    --color-faint: #a1a1aa;
+    --color-accent: #3b5bdb;
+    --color-accent-fg: #ffffff;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Markdown inside assistant messages */
+.prose-chat {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.prose-chat > * + * {
+  margin-top: 0.75em;
+}
+.prose-chat h1,
+.prose-chat h2,
+.prose-chat h3 {
+  font-weight: 600;
+  margin-top: 1.2em;
+}
+.prose-chat h1 { font-size: 1.25em; }
+.prose-chat h2 { font-size: 1.12em; }
+.prose-chat ul { list-style: disc; padding-left: 1.4em; }
+.prose-chat ol { list-style: decimal; padding-left: 1.4em; }
+.prose-chat li + li { margin-top: 0.25em; }
+.prose-chat a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 2px; }
+.prose-chat blockquote {
+  border-left: 2px solid var(--color-line);
+  padding-left: 0.9em;
+  color: var(--color-muted);
+}
+.prose-chat :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--color-raised);
+  border: 1px solid var(--color-line);
+  border-radius: 5px;
+  padding: 0.1em 0.35em;
+}
+.prose-chat table { border-collapse: collapse; font-size: 0.92em; }
+.prose-chat th,
+.prose-chat td { border: 1px solid var(--color-line); padding: 0.35em 0.65em; }
+.prose-chat pre code.hljs { background: transparent; padding: 0; }
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+.caret::after {
+  content: "▍";
+  margin-left: 1px;
+  color: var(--color-accent);
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.pulse { animation: pulse-dot 1.2s ease-in-out infinite; }

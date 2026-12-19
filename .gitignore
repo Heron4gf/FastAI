@@ -1,0 +1,20 @@
+# Local-only material (dev notes, private trials)
+private/
+release/
+
+# Models and results
+*.gguf
+evals/results/
+__pycache__/
+
+# Build output
+*.tsbuildinfo
+vendor/
+app/vite.config.js
+app/vite.config.d.ts
+
+# Local settings
+.claude/settings.local.json
+
+# Claude Code local config
+.claude/

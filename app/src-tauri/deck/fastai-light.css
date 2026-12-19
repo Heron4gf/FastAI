@@ -1,0 +1,95 @@
+/* LocalAI light deck theme. Layered on Quarkdown's paperwhite + minimal and reveal.js white.
+   Offline-safe: Windows 11 system fonts, no web fonts. */
+:root {
+    --la-bg: #f7f6f2;
+    --la-surface: #ffffff;
+    --la-ink: #1d2025;
+    --la-muted: #5d6470;
+    --la-line: #e4e2dc;
+    --la-accent: #2f5bd3;
+    --la-accent-soft: #e9eefb;
+    --la-warm: #c2410c;
+
+    --qd-background-color: var(--la-bg);
+    --qd-main-color: var(--la-ink);
+    --qd-link-color: var(--la-accent);
+    --qd-main-font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --qd-heading-font: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    --qd-code-font: "Cascadia Mono", Consolas, monospace;
+    --qd-box-border-radius: 14px;
+    --r-background-color: var(--la-bg);
+    --r-main-color: var(--la-ink);
+    --r-heading-color: var(--la-ink);
+    --r-main-font: var(--qd-main-font);
+    --r-heading-font: var(--qd-heading-font);
+    --r-link-color: var(--la-accent);
+}
+
+html, body, .reveal-viewport { background: var(--la-bg) !important; }
+
+.reveal { font-family: var(--qd-main-font); color: var(--la-ink); font-size: 34px; }
+
+/* Content slides read left to right; the title slide stays centred. */
+.reveal .slides section { text-align: left; box-sizing: border-box; padding: 0 1.2em !important; }
+.reveal .slides section :is(h1, h2, h3, h4, p, ul, ol) { text-align: left !important; }
+.reveal .slides section:first-child, .reveal .slides section:first-child :is(h1, p) { text-align: center !important; }
+
+.reveal :is(h1, h2, h3, h4) {
+    font-family: var(--qd-heading-font);
+    color: var(--la-ink);
+    text-transform: none;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+.reveal h1 { font-size: 2.6em; font-weight: 700; margin: 0 0 0.35em; }
+.reveal h2 { font-size: 1.55em; font-weight: 650; margin: 0 0 0.9em; padding-top: 0.55em; position: relative; }
+.reveal h2::before {
+    content: ""; position: absolute; top: 0; left: 0;
+    width: 2.2em; height: 0.16em; border-radius: 1em; background: var(--la-accent);
+}
+.reveal section:first-child h1 + p { color: var(--la-muted); font-size: 1.05em; }
+.reveal section:first-child h1::after {
+    content: ""; display: block; width: 3em; height: 0.08em; margin: 0.45em auto 0;
+    border-radius: 1em; background: var(--la-accent);
+}
+
+.reveal p, .reveal li { color: var(--la-ink); line-height: 1.45; }
+.reveal :is(ul, ol) { margin-left: 1.1em; }
+.reveal li { margin: 0.35em 0; }
+.reveal li::marker { color: var(--la-accent); }
+.reveal strong { color: var(--la-ink); font-weight: 650; }
+.reveal em { color: var(--la-muted); }
+
+/* Tables: quiet lines, tinted header, roomy cells. */
+.reveal table {
+    border-collapse: separate !important; border-spacing: 0;
+    background: var(--la-surface); border: 1px solid var(--la-line); border-radius: 12px; overflow: hidden;
+    font-size: 0.78em; margin: 0.2em 0;
+}
+.reveal table :is(th, td) { border: 0 !important; border-bottom: 1px solid var(--la-line) !important; padding: 0.55em 1.1em !important; }
+.reveal table th { background: var(--la-accent-soft); color: var(--la-ink); font-weight: 650; text-align: left; }
+.reveal table tr:last-child td { border-bottom: 0 !important; }
+.reveal table tbody tr:nth-child(even) td { background: #fbfaf8; }
+
+/* Boxes become cards. */
+.reveal .stack-row { gap: 0.7em; align-items: stretch !important; width: 100%; box-sizing: border-box; flex-wrap: wrap; }
+/* Four cards: a 2 x 2 grid instead of four narrow columns of wrapped text. */
+.reveal .stack-row:has(> .box:nth-child(4)) > .box { flex: 1 1 calc(50% - 0.7em); }
+.reveal .box.callout {
+    flex: 1 1 0; min-width: 0; margin: 0 !important; box-sizing: border-box; background: var(--la-surface); border: 1px solid var(--la-line);
+    border-radius: var(--qd-box-border-radius); box-shadow: 0 1px 2px rgba(20, 24, 31, .04), 0 8px 24px rgba(20, 24, 31, .06);
+    --box-header-background-color: transparent; text-align: left;
+}
+.reveal .box.callout header { padding: 0.8em 1em 0 !important; background: transparent !important; }
+.reveal .box.callout header h4 { margin: 0; font-size: 0.95em !important; font-weight: 650; color: var(--la-accent); letter-spacing: 0; text-align: left !important; }
+.reveal .box-content { padding: 0.3em 1em 0.9em !important; font-size: 0.68em; color: var(--la-muted); }
+.reveal .box-content p { color: var(--la-muted); margin: 0; }
+
+.reveal blockquote {
+    font-style: normal; background: var(--la-surface); border-left: 0.22em solid var(--la-warm) !important;
+    border-radius: 0 10px 10px 0; padding: 0.6em 1em; box-shadow: none; width: auto; margin: 0.4em 0;
+}
+
+.reveal .controls { color: var(--la-accent); }
+.reveal .progress { color: var(--la-accent); height: 4px; }
+.reveal .slide-number { background: transparent; color: var(--la-muted); font-family: var(--qd-main-font); }

@@ -1,0 +1,341 @@
+<title>Tiny Model Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a lab notebook. One column of findings, each backed by a chart or table built from the raw result files. */
+:root {
+  --bg: #f7f8f9; --panel: #ffffff; --ink: #14171c; --ink2: #4a5360; --muted: #7c8592; --rule: #e1e5ea;
+  --accent: #2a78d6; --accent-soft: #dbe8f8; --track: #edf0f3; --good: #1f8a4c; --warn: #b26a00;
+  --display: "Familjen Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --h0: #f1f0ec; --h1: #cde2fb; --h2: #9ec5f4; --h3: #6da7ec; --h4: #3987e5; --h5: #256abf; --h6: #184f95;
+  --hink-light: #14171c; --hink-dark: #ffffff;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121417; --panel: #1a1d21; --ink: #eef1f4; --ink2: #b8c0ca; --muted: #8b94a0; --rule: #2a2f35;
+  --accent: #3987e5; --accent-soft: #1d3350; --track: #23272d; --good: #3fb36f; --warn: #e0a030;
+  --h0: #242423; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121417; --panel: #1a1d21; --ink: #eef1f4; --ink2: #b8c0ca; --muted: #8b94a0; --rule: #2a2f35;
+  --accent: #3987e5; --accent-soft: #1d3350; --track: #23272d; --good: #3fb36f; --warn: #e0a030;
+  --h0: #242423; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body); }
+.wrap { max-width: 1040px; margin: 0 auto; padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 600; }
+h3 { font-size: 16px; font-weight: 600; }
+p { margin: 0; max-width: 68ch; color: var(--ink2); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+header { display: grid; gap: 14px; padding-bottom: 28px; border-bottom: 1px solid var(--rule); }
+.hero { display: flex; flex-wrap: wrap; gap: 28px 48px; align-items: end; margin-top: 10px; }
+.big { font: 600 56px/1 var(--display); font-variant-numeric: tabular-nums; }
+.big small { font-size: 22px; color: var(--muted); font-weight: 500; }
+.big .arrow { color: var(--muted); font-weight: 400; margin: 0 6px; }
+.big .to { color: var(--accent); }
+.herocap { font-size: 13px; color: var(--ink2); max-width: 34ch; }
+section { display: grid; gap: 16px; padding-block: 40px 8px; }
+.panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 18px 18px 14px; min-width: 0; }
+.scroll { overflow-x: auto; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 13px; }
+.muted { color: var(--muted); }
+
+/* progression */
+.prog { display: grid; grid-template-columns: minmax(170px, 230px) minmax(160px, 1fr) 64px 76px; gap: 0 14px; align-items: center; min-width: 640px; }
+.prog .head { font: 500 11px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+.prog .round { grid-column: 1 / -1; font: 600 13px var(--display); color: var(--ink); padding: 14px 0 4px; }
+.prog .round span { font: 400 12px var(--body); color: var(--muted); margin-left: 8px; }
+.prog .name { font-size: 13.5px; padding: 5px 0; line-height: 1.3; }
+.prog .name em { display: block; font-style: normal; font-size: 12px; color: var(--muted); }
+.bar { position: relative; height: 18px; background: var(--track); border-radius: 4px; }
+.bar i { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 4px; }
+.bar.best i { background: var(--good); }
+.bar b { position: absolute; left: calc(var(--w) + 6px); top: 0; font: 500 12px/18px var(--mono); color: var(--ink); white-space: nowrap; }
+.bar.full b { left: auto; right: 6px; color: #fff; }
+.pending { font: 12px var(--mono); color: var(--warn); }
+
+/* models */
+.models { width: 100%; border-collapse: collapse; min-width: 560px; }
+.models th, .models td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.models th { font: 500 11px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.models td .rate { font: 600 20px var(--display); font-variant-numeric: tabular-nums; }
+.models td .sub { font: 12px var(--mono); color: var(--muted); }
+.models td.best .rate { color: var(--good); }
+
+/* heatmap */
+.heat { border-collapse: separate; border-spacing: 3px; min-width: 640px; }
+.heat th { font: 500 11px var(--mono); color: var(--muted); text-align: left; padding: 4px 6px; vertical-align: bottom; }
+.heat th.col { width: 74px; line-height: 1.25; }
+.heat td.task { font-size: 13px; padding-right: 10px; white-space: nowrap; }
+.heat td.task span { color: var(--muted); font-size: 12px; margin-left: 6px; }
+.heat td.cell { width: 74px; height: 26px; border-radius: 4px; text-align: center; font: 500 12px var(--mono); }
+.heat tr.seg td { font: 600 12px var(--display); color: var(--ink2); padding-top: 10px; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 12px; color: var(--muted); }
+.legend .sw { display: inline-flex; align-items: center; gap: 4px; }
+.legend .sw i { width: 18px; height: 12px; border-radius: 3px; display: inline-block; }
+
+/* lessons */
+.lessons { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.lesson { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 16px; display: grid; gap: 6px; align-content: start; }
+.lesson h3 { font-size: 15.5px; }
+.lesson p { font-size: 14px; }
+.tasks { width: 100%; border-collapse: collapse; min-width: 560px; font-size: 13.5px; }
+.tasks td, .tasks th { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; }
+.tasks th { font: 500 11px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.tasks td:first-child { font-family: var(--mono); font-size: 12.5px; }
+#tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--bg); font: 12px/1.4 var(--body); padding: 6px 9px; border-radius: 6px; max-width: 280px; z-index: 20; }
+footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
+@media (max-width: 560px) { .big { font-size: 44px; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">FastAI · experiment notebook · Snapdragon X Elite, CPU only</div>
+    <h1>Making tiny local models do real work</h1>
+    <p>We gave small models (0.8–4B active parameters) twenty tasks taken from the jobs people would want a private, offline assistant for: manuals, contracts, invoices, patient notes, code. Then we changed one thing at a time and measured what each change did to accuracy, time and tokens.</p>
+    <div class="hero">
+      <div class="big" id="heroNum"></div>
+      <div class="herocap" id="heroCap"></div>
+    </div>
+  </header>
+
+  <section>
+    <div class="eyebrow">Finding 1</div>
+    <h2>The harness matters more than the prompt</h2>
+    <p>Same model throughout (Gemma 4 E2B). Letting it act as an agent with tools scored no better than pasting the files in. Taking the decisions away from it, so the program runs the workflow and the model does one small job per call, scored best and used the fewest tokens.</p>
+    <div class="panel scroll"><div class="prog" id="prog"></div></div>
+    <p class="muted" style="font-size:13px">Pass = every check of the task passed. Time = median wall-clock per task, tool runs included. Tokens per pass = all tokens used ÷ tasks passed. One run per task unless marked; differences of 1–2 tasks (5–10 points) are within noise.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">Finding 2</div>
+    <h2>Same harness, other models</h2>
+    <p>The round-5 router (thinking on lookups, keep-best code loop) against the two simple baselines, on the three small models this PC runs comfortably. One run each; E2B router: 2 runs. The harness was tuned on E2B: E4B is better alone but worse with it (each model needs its own pass over its failures), and Qwen3.5 0.8B is too small to benefit. Qwen's router row is without thinking (with thinking it never stops: 10%).</p>
+    <div class="panel scroll"><table class="models" id="models"></table></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Finding 3 · round 5</div>
+    <h2>What each cheap lever did</h2>
+    <p>Tried cheapest first, each on the tasks it targets, then the kept ones on the full suite twice. No training anywhere.</p>
+    <div class="panel scroll"><table class="tasks">
+      <tr><th>Lever</th><th>Targets</th><th>Result</th><th>Kept</th></tr>
+      <tr><td>Per-column profile in the code step</td><td>test report</td><td>3/3 pass (failed every earlier run)</td><td>Yes</td></tr>
+      <tr><td>Code loop keeps the best version: shows the failing tests first, undoes edits that break more tests, re-samples repeats, then best-of-4 with the tests as verifier</td><td>bug fix that flipped</td><td>4/4 pass (was 1/3)</td><td>Yes</td></tr>
+      <tr><td>Question decomposition (one call per fact, then combine)</td><td>multi-rule question</td><td>0/2: per-fact notes mix up rules</td><td>No</td></tr>
+      <tr><td>Thinking mode for the final answer of lookups only</td><td>multi-rule question</td><td>2/2, about +10 s per lookup</td><td>Yes</td></tr>
+      <tr><td>Router decides when to think</td><td>cost of thinking</td><td>Says "think" for every lookup: no saving</td><td>No</td></tr>
+      <tr><td>Model writes one check per spec rule (CodeT-style)</td><td>spec cases not in the tests</td><td>0/2: its checks swallow failures or contradict the spec</td><td>No</td></tr>
+      <tr><td>Hybrid retrieval, map-reduce, GraphRAG</td><td>—</td><td>Not run: retrieval never missed in these transcripts</td><td>—</td></tr>
+    </table></div>
+    <p class="muted" style="font-size:13px">Noise check: the same E2B router setup three times at temperature 0 gave 18, 17 and 17 of 20. Temperature 0 is not fully deterministic on llama-server (the prompt cache changes the numerics), so ±1 task is noise.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">Detail</div>
+    <h2>Task by task</h2>
+    <p>Share of each task's checks passed. Dark blue means fully solved. Hover a cell for the number.</p>
+    <div class="panel scroll"><table class="heat" id="heat"></table>
+      <div class="legend" id="legend" style="margin-top:10px"></div></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">What we learned</div>
+    <h2>Eight rules for tiny models</h2>
+    <div class="lessons">
+      <div class="lesson"><h3>Make the harness the agent</h3><p>The model can call a tool when told to, but it can't plan a search or recover from a miss. A fixed workflow per kind of request (look up, compute, rewrite, fix code) beat every agent setup.</p></div>
+      <div class="lesson"><h3>Force the first step</h3><p>Left free, the model answered "I don't have that information" without looking. Requiring a tool call on the first turn took the agent from 20% to 50%.</p></div>
+      <div class="lesson"><h3>Put instructions next to the data</h3><p>System-prompt rules were ignored ("no pandas", three times in a row). The fixes that worked lived in tool outputs and code scaffolds, right where the model was looking.</p></div>
+      <div class="lesson"><h3>Show the shape of the data</h3><p>Shown three sample rows that all had "≤" limits, the model assumed every limit was "≤". A per-column profile of every pattern fixes this class of error.</p></div>
+      <div class="lesson"><h3>Let code do the arithmetic</h3><p>No setup summed 300 ledger rows correctly until the harness loaded the table and the model only wrote the filter. Counting and comparing belong in Python.</p></div>
+      <div class="lesson"><h3>Constrain what you can</h3><p>Grammar-constrained labels and JSON cost nothing and never fail to parse. The router is one constrained call.</p></div>
+      <div class="lesson"><h3>Verify with programs, not with the model</h3><p>Tests made best-of-N work for code. Checks the model wrote itself, and its own "do I need to think?" judgement, were useless. A tiny model can't grade itself.</p></div>
+      <div class="lesson"><h3>Spend thinking where facts combine</h3><p>Thinking fixed the one reasoning failure (base rule + age supplement + part-time share) but costs ~10 s per answer on this CPU. Turn it on per workflow, not globally.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Report · 1</div>
+    <h2>Where a 2B model is already "Sonnet-level", and where it isn't</h2>
+    <p>No Sonnet run on these tasks yet (it needs an API key and your OK; the inputs are synthetic, so it is safe to send them). The table reads "solved" as: passed every check in every run with the round-5 router on Gemma 4 E2B. On these synthetic tasks a frontier model would very likely pass too, so "solved" is the practical meaning of Sonnet-level here. That part is <b>not verified</b>.</p>
+    <div class="panel scroll"><table class="tasks">
+      <tr><th>Task type</th><th>Our tasks</th><th>E2B + router</th><th>What does it</th></tr>
+      <tr><td>Look-ups in long documents, incl. 340k characters, Italian, "not in the file"</td><td>manual needle ×2, abstain ×2, Italian, code locate</td><td>Solved</td><td>Keywords → BM25 passages → one answer</td></tr>
+      <tr><td>Extraction to JSON</td><td>invoices, clauses, medication list</td><td>Solved</td><td>JSON-schema grammar</td></tr>
+      <tr><td>Counting, sums, checks over tables</td><td>maintenance log, ledger, test report</td><td>Solved</td><td>Harness loads tables + column profile; model writes only the logic</td></tr>
+      <tr><td>Drafting, redaction, translation with glossary, triage</td><td>client e-mail, de-identify, glossary, e-mail triage, redline</td><td>Solved</td><td>Files pasted + constrained output; redline via code</td></tr>
+      <tr><td>Combining several rules</td><td>vacation days</td><td>Solved with thinking (+10 s)</td><td>Thinking on the final answer</td></tr>
+      <tr><td>Fix code until tests pass</td><td>two bugs</td><td>Solved</td><td>Keep-best test loop, best-of-4</td></tr>
+      <tr><td><b>Implement a spec beyond the visible tests</b></td><td>sensor-log parser</td><td><b>Not solved</b> (0 of 10 runs this round)</td><td>—</td></tr>
+    </table></div>
+    <h3 style="margin-top:6px">What is still missing</h3>
+    <p>(1) Open-ended agent work: public numbers put Gemma 4 E2B at 24.5% on τ²-bench and E4B at 42.2% (Google model card), against 70–98% for Claude Sonnet 4.5 by domain (Anthropic, with extended thinking). Our harness avoids that gap by not letting the model plan; any task type the router doesn't know still falls into it. (2) Code from a spec, and coding in general: Sonnet 4.5 reports 77.2% on SWE-bench Verified; no SWE-bench number is published for E2B/E4B (LiveCodeBench v6: E2B 44%, E4B 52%). (3) Real documents: scanned PDFs, tables in layouts, mixed languages. All our inputs are clean synthetic text. (4) Only 20 tasks: one task is 5 points.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">Report · 2</div>
+    <h2>Our harness vs Claude Code and OpenCode on the same small model</h2>
+    <p><b>Not measured</b> (it would take about an hour of this PC; offered as a next step). What we can say from our own numbers and from public reports:</p>
+    <div class="panel scroll"><table class="tasks">
+      <tr><th></th><th>Our router</th><th>Our agent baseline (closest to Claude Code / OpenCode)</th><th>Claude Code / OpenCode + E2B (expected)</th></tr>
+      <tr><td>Accuracy, E2B</td><td>95% (2 runs)</td><td>about 50% (forced first tool call, retry hints)</td><td>At or below our agent baseline: bigger tool sets and long prompts, and a 2B model can't plan. A gist reports E4B "much weaker at tool calling" than Gemma 4 26B in OpenCode (anecdotal).</td></tr>
+      <tr><td>Input tokens per task</td><td>~1.7k</td><td>~5k</td><td>Tool definitions alone are reported at ~11k tokens for Claude Code (blog, unverified); guides recommend ≥32k context.</td></tr>
+      <tr><td>Time before first answer token</td><td>seconds</td><td>seconds</td><td>At our measured ~800 prompt tokens/s for E2B on this CPU, an 11k-token prompt is ~14 s on every cache miss.</td></tr>
+      <tr><td>Who decides the next step</td><td>The program</td><td>The model</td><td>The model</td></tr>
+    </table></div>
+    <p class="muted" style="font-size:13px">Both tools can talk to llama-server (Claude Code through its Anthropic-compatible endpoint, OpenCode through the OpenAI one), so the comparison is runnable with our tasks and graders.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">Report · 3</div>
+    <h2>Would training help? Only on one failure, and it would be cheap</h2>
+    <p>Placing each remaining failure in the "which lever" table of the method:</p>
+    <div class="panel scroll"><table class="tasks">
+      <tr><th>Failure</th><th>Lever</th><th>Why</th></tr>
+      <tr><td>Spec rules not covered by tests (E2B)</td><td><b>Fine-tuning candidate</b></td><td>The spec is in context, every prompt and harness variant failed (10 runs this round), and the model's own checks are wrong. Gemma 4 E4B fails it too, in all three setups.</td></tr>
+      <tr><td>Multi-rule answers need thinking (+10 s)</td><td>Distillation for speed</td><td>Already solved with thinking. Training on the thinking runs' final answers could get the same answer without the 10 s.</td></tr>
+      <tr><td>"Should I think?" and request routing</td><td>A small classifier, not the LLM</td><td>The router said "think" for everything; Qwen 0.8B's router mislabels 6/20. A tiny trained classifier (or an encoder) is the right tool.</td></tr>
+      <tr><td>Agent mode (~50%)</td><td>Harness, not training</td><td>The router already gets 95% without letting the model plan.</td></tr>
+      <tr><td>Qwen3.5 0.8B (25% at best)</td><td>Model size</td><td>Too small for this suite: the harness doesn't rescue it.</td></tr>
+    </table></div>
+    <h3 style="margin-top:6px">What a distillation project would need (estimate)</h3>
+    <div class="panel scroll"><table class="tasks">
+      <tr><th>Item</th><th>Amount</th><th>Cost</th></tr>
+      <tr><td>Task variety</td><td>5–10× more task templates per skill than now, so the model learns the skill, not our 20 tasks; a held-out set with different templates</td><td>The real cost: 2–4 days of work</td></tr>
+      <tr><td>Training data, option A: no teacher</td><td>Rejection sampling: run E2B with best-of-8 on ~2,000 generated variants, keep the runs the graders pass (STaR / rejection-sampling fine-tuning)</td><td>~40M tokens of inference: too much for this PC (heat); ~4–5 h on one rented H100, about $15–25</td></tr>
+      <tr><td>Training data, option B: teacher</td><td>~5,000 examples × (3k in + 1k out) from DeepSeek V4.1 Flash, kept only if the grader passes</td><td>15M in + 5M out ≈ $10 at $0.30 / $1.20 per M (OpenRouter list; batch −30%)</td></tr>
+      <tr><td>LoRA training</td><td>Gemma 4 E2B LoRA, ~40M training tokens (2 epochs); Unsloth: E2B LoRA fits in 8–10 GB VRAM</td><td>~1–3 h on one H100 at $2.69–4.39/h: under $15 (throughput is our estimate)</td></tr>
+      <tr><td>Serving</td><td>GGUF LoRA adapter; llama-server can pick adapters per request, so the router can switch adapter per workflow</td><td>Free</td></tr>
+    </table></div>
+    <p>Total compute: well under $100. Option A needs no outside model (our graders are the teacher), but it can only learn from runs that pass: it works for skills the model solves sometimes (e.g. multi-rule answers without thinking), not for spec-following code, which E2B and E4B never passed. That one needs option B. The expected gain is unknown until measured. The same pipeline is the "dreams" plan: dreams describe which skills users need, and the generators turn them into graded practice tasks.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">Report · 4</div>
+    <h2>What to try next, without training</h2>
+    <p>Techniques that are cheap only because the model is tiny (many samples, extra small models), ordered by expected value for us:</p>
+    <div class="lessons">
+      <div class="lesson"><h3>Verified best-of-N everywhere a program can check</h3><p>Worked for code. Next: run the code step 3× and vote on the printed number; re-ask extraction until the JSON validates and every value appears in the source. Small models + a good verifier can beat much larger ones on maths (Liu et al. 2025: a 1B beat a 405B on MATH-500 with compute-optimal test-time scaling).</p></div>
+      <div class="lesson"><h3>Encoders for the sub-jobs</h3><p>GLiNER for names and PII (dream anonymisation, de-identification), a cross-encoder to rerank passages, a tiny classifier for routing and "think or not". Fast on CPU, trainable in minutes.</p></div>
+      <div class="lesson"><h3>Few-shot from solved examples</h3><p>Keep the transcripts of passed tasks and put the closest one in the prompt. Tiny models copy patterns well; the memory feature can store them.</p></div>
+      <div class="lesson"><h3>Cap the thinking</h3><p>llama-server's reasoning budget to keep thinking at a few hundred tokens: Qwen 0.8B never stopped thinking; E2B spends ~10 s.</p></div>
+      <div class="lesson"><h3>Per-model prompt tuning (DSPy / GEPA)</h3><p>Mixed evidence: a 2026 routing study found GEPA was not the best option for any small model it tested, Gemma 4 E2B included. Low priority.</p></div>
+      <div class="lesson"><h3>Better retrieval, when real documents need it</h3><p>Contextual chunk headers + BM25 + embeddings cut retrieval failures by 49% in Anthropic's tests. GraphRAG: no. It needs an LLM to extract a graph at index time (the expensive and error-prone part for small models) and helps whole-corpus questions, not our look-ups.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Sources</div>
+    <h2>Public numbers used above</h2>
+    <p style="font-size:13.5px">
+      <a href="https://ai.google.dev/gemma/docs/core/model_card_4">Gemma 4 model card</a> (τ²-bench, LiveCodeBench) ·
+      <a href="https://huggingface.co/Qwen/Qwen3.5-0.8B">Qwen3.5-0.8B model card</a> (BFCL-V4 25.3, τ²-bench 11.6; read via mirrors, not verified on the official page) ·
+      <a href="https://www.anthropic.com/news/claude-sonnet-4-5">Claude Sonnet 4.5 announcement</a> (SWE-bench Verified 77.2%) ·
+      <a href="https://leanware.co/insights/claude-sonnet-4-5-overview">Sonnet 4.5 τ²-bench / Terminal-Bench breakdown</a> (secondary) ·
+      <a href="https://gist.github.com/daniel-farina/87dc1c394b94e45bb700d27e9ea03193">OpenCode + Gemma 4 on llama.cpp</a> (anecdotal) ·
+      <a href="https://dev.to/ayyazzafar/why-most-free-claude-code-setups-break-and-the-one-that-doesnt-43pi">Claude Code tool-definition size</a> (blog) ·
+      <a href="https://arxiv.org/abs/2502.06703">Can 1B LLM surpass 405B LLM?</a> ·
+      <a href="https://www.anthropic.com/engineering/contextual-retrieval">Contextual Retrieval</a> ·
+      <a href="https://arxiv.org/abs/2502.11371">RAG vs GraphRAG</a> ·
+      <a href="https://arxiv.org/pdf/2607.24801">Prompt optimisation for small-model routing</a> ·
+      <a href="https://huggingface.co/urchade/gliner_multi_pii-v1">GLiNER multi PII</a> ·
+      <a href="https://unsloth.ai/docs/models/gemma-4/train">Unsloth Gemma 4 fine-tuning</a> ·
+      <a href="https://openrouter.ai/deepseek/deepseek-v4.1-flash">DeepSeek V4.1 Flash pricing</a> ·
+      <a href="https://www.runpod.io/pricing">RunPod GPU pricing</a>
+    </p>
+  </section>
+
+
+  <section>
+    <div class="eyebrow">Method</div>
+    <h2>The twenty tasks</h2>
+    <p>Each stands for work a segment would keep on its own machine. Inputs are synthetic and generated from a fixed seed; graders are deterministic (no AI judge) and were checked to accept a correct answer and reject "I don't know".</p>
+    <div class="panel scroll"><table class="tasks" id="tasks"></table></div>
+  </section>
+
+  <footer>
+    <div id="foot"></div>
+    <div>Code: evals/run.py (harness), evals/pipelines.py (workflows), evals/tasks.py (tasks and graders). Log: docs/eval-results.md.</div>
+  </footer>
+</div>
+<div id="tip" hidden></div>
+
+<script>
+const DATA = /*DATA*/null;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmtTok = (v) => v == null ? "–" : v >= 1000 ? (v / 1000).toFixed(1) + "k" : String(v);
+const ROUNDS = { 1: "Smoke test", 2: "Agent setups", 3: "Harness-driven pipelines", 4: "Fixing the pipeline steps", 5: "Noise, cheap levers, no training" };
+const ROUND_NOTE = { 1: "5 tasks", 2: "20 tasks", 3: "20 tasks", 4: "20 tasks", 5: "20 tasks, 2–3 runs each" };
+
+// Hero: best full-suite E2B setup vs the no-tools baseline.
+const full = DATA.experiments.filter((e) => e.stats && e.stats.tasks === 20);
+const base = full.find((e) => e.round === 2 && e.name === "No tools");
+const best = full.reduce((a, b) => (b.stats.rate > a.stats.rate || (b.stats.rate === a.stats.rate && b.stats.tpp < a.stats.tpp) ? b : a), full[0]);
+$("#heroNum").innerHTML = `${Math.round(base.stats.rate)}%<span class="arrow">→</span><span class="to">${Math.round(best.stats.rate)}%</span> <small>tasks passed</small>`;
+$("#heroCap").textContent = `Gemma 4 E2B (a 2B-active model, 3.3 GB), from pasting files into the prompt to "${best.name}" — with ${fmtTok(base.stats.tpp)} → ${fmtTok(best.stats.tpp)} tokens per passed task.`;
+
+// Progression
+let html = `<div class="head">Setup</div><div class="head">Tasks passed</div><div class="head">Time</div><div class="head">Tok/pass</div>`;
+let last = 0;
+for (const e of DATA.experiments) {
+  if (e.round !== last) { html += `<div class="round">Round ${e.round} · ${ROUNDS[e.round]}<span>${ROUND_NOTE[e.round]}</span></div>`; last = e.round; }
+  html += `<div class="name">${esc(e.name)}<em>${esc(e.what)}</em></div>`;
+  if (!e.stats) { html += `<div class="pending">running…</div><div></div><div></div>`; continue; }
+  const s = e.stats, w = s.rate, isBest = e === best;
+  const tip = `${e.name}: ${s.pass}/${s.n} runs passed, mean score ${s.score}`;
+  html += `<div class="bar${isBest ? " best" : ""}${w > 86 ? " full" : ""}" style="--w:${w}%" data-tip="${esc(tip)}"><i style="width:${w}%"></i><b>${Math.round(w)}%</b></div>`;
+  html += `<div class="num">${s.sec} s</div><div class="num">${fmtTok(s.tpp)}</div>`;
+}
+$("#prog").innerHTML = html;
+
+// Models
+let mh = `<tr><th>Model</th>${DATA.models[0].cells.map((c) => `<th>${esc(c.setup)}</th>`).join("")}</tr>`;
+for (const m of DATA.models) {
+  const rates = m.cells.map((c) => c.stats ? c.stats.rate : -1), top = Math.max(...rates);
+  mh += `<tr><td><b>${esc(m.model)}</b></td>` + m.cells.map((c, i) => !c.stats ? `<td><span class="pending">running…</span></td>` :
+    `<td class="${rates[i] === top && top > 0 ? "best" : ""}"><div class="rate">${Math.round(c.stats.rate)}%</div><div class="sub">${c.stats.sec} s · ${fmtTok(c.stats.tpp)} tok/pass${c.stats.repeats > 1 ? ` · ${c.stats.repeats} runs` : ""}</div></td>`).join("") + "</tr>";
+}
+$("#models").innerHTML = mh;
+
+// Heatmap: chosen columns
+const COLS = [[2, "No tools"], [2, "Agent + file tools"], [3, "Keywords + passages"], [3, "Router"], [4, "Router v2"], [5, "Router v3 (3 runs)"], [5, "Router v4 (2 runs)"]];
+const cols = COLS.map(([r, n]) => DATA.experiments.find((e) => e.round === r && e.name === n)).filter((e) => e && e.stats);
+const STEPS = ["--h1", "--h2", "--h3", "--h4", "--h5", "--h6"];
+const cell = (v) => v == null ? `<td class="cell"></td>` : (() => {
+  const step = v === 0 ? "--h0" : STEPS[Math.min(5, Math.floor(v * 5.999))];
+  const ink = v >= 0.6 ? "#ffffff" : "var(--hink-light)";
+  return `<td class="cell" style="background:var(${step});color:${v === 0 ? "var(--muted)" : ink}">${v.toFixed(2)}</td>`;
+})();
+let hh = `<tr><th></th>${cols.map((c) => `<th class="col">R${c.round} · ${esc(c.name)}</th>`).join("")}</tr>`;
+const bySeg = {};
+for (const [t, info] of Object.entries(DATA.tasks)) (bySeg[info.segment] ??= []).push([t, info]);
+for (const [seg, list] of Object.entries(bySeg)) {
+  hh += `<tr class="seg"><td colspan="${cols.length + 1}">${esc(seg)}</td></tr>`;
+  for (const [t, info] of list) hh += `<tr><td class="task">${esc(t)}<span>${esc(info.skill)}</span></td>` +
+    cols.map((c) => cell(c.tasks[t])).join("").replace(/<td class="cell" style/g, (m) => m) + "</tr>";
+}
+$("#heat").innerHTML = hh;
+$("#heat").querySelectorAll("td.cell").forEach((td, i) => {
+  const row = td.parentElement, task = row.querySelector(".task")?.firstChild?.textContent, col = cols[[...row.children].indexOf(td) - 1];
+  if (col) td.dataset.tip = `${task} · R${col.round} ${col.name}: ${td.textContent || "not run"}`;
+});
+$("#legend").innerHTML = `<span>Score</span>` + [["--h0", "0"], ["--h1", "0.01–0.16"], ["--h3", "~0.5"], ["--h6", "1.0 solved"]]
+  .map(([v, l]) => `<span class="sw"><i style="background:var(${v})"></i>${l}</span>`).join("");
+
+// Tasks table
+$("#tasks").innerHTML = `<tr><th>Task</th><th>Segment</th><th>What it tests</th></tr>` +
+  Object.entries(DATA.tasks).map(([t, i]) => `<tr><td>${esc(t)}</td><td>${esc(i.segment)}</td><td>${esc(i.skill)}</td></tr>`).join("");
+$("#foot").textContent = `${DATA.runs.toLocaleString()} task runs so far. llama.cpp b12633, 16k context, temperature 0, 4 threads; thinking off unless a setup says otherwise.`;
+
+// Tooltip
+const tip = $("#tip");
+document.addEventListener("mousemove", (ev) => {
+  const t = ev.target.closest("[data-tip]");
+  if (!t) { tip.hidden = true; return; }
+  tip.textContent = t.dataset.tip; tip.hidden = false;
+  tip.style.left = Math.min(ev.clientX + 12, innerWidth - 290) + "px"; tip.style.top = ev.clientY + 14 + "px";
+});
+</script>
